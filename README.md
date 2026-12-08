@@ -1,6 +1,6 @@
 # MoarChallengesPlease
 
-Thirty new challenges for [Balatro](https://www.playbalatro.com/).
+Thirty-one new challenges for [Balatro](https://www.playbalatro.com/).
 
 ## The challenges
 
@@ -36,6 +36,7 @@ Thirty new challenges for [Balatro](https://www.playbalatro.com/).
 | 48 | **The Gambler** | The first 10 rerolls are free, then +$1 each. Every reroll may destroy a Joker |
 | 49 | **The Long Game** | Must defeat Ante 16 to win |
 | 50 | **The Trial** | Every blind after Ante 1 is a Boss Blind. Start with Luchador |
+| 51 | **Baby's First Balatro** | A gentle first run. Blinds are about a quarter size and Jokers only add Chips, Mult or money |
 
 ## Requirements
 

@@ -1,4 +1,13 @@
 return {
+    descriptions = {
+        Blind = {
+            -- The Wall at Baby's First Balatro's normal Boss size (challenges.lua, 51).
+            bl_mcp_baby_wall = {
+                name = "The Wall",
+                text = { "No ability" },
+            },
+        },
+    },
     misc = {
         dictionary = {
             k_mcp_suit_up = "HANDS MUST CONTAIN ALL 4 SUITS",
@@ -12,7 +21,7 @@ return {
             ch_c_mcp_half_a_hand    = { "Can only select {C:attention}3{} cards at a time" },
             ch_c_mcp_slow_hands     = { "A big hand, but few to play. Play it slowly" },
             ch_c_mcp_suit_up        = { "Played hands must contain all 4 suits" },
-            ch_c_mcp_one_trick      = { "Jokers you gain fill every slot with copies of itself. Selling one sells all copies" },
+            ch_c_mcp_one_trick      = { "A Joker you gain fills every slot with copies of itself. Selling one sells all copies" },
             ch_c_mcp_all_perishable = { "All Jokers are {C:eternal}Perishable{}" },
             ch_c_mcp_joker_draft    = { "Jokers are automatically sold for full value after each Boss Blind" },
             ch_c_mcp_poker_purist   = { "Each hand must beat the last played poker hand. {C:inactive}(Resets each round)" },

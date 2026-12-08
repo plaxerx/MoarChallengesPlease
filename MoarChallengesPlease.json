@@ -2,7 +2,7 @@
     "id": "MoarChallengesPlease",
     "name": "Moar Challenges Please",
     "author": ["plaxerx"],
-    "description": "30 more vanilla-friendly challenges. GHLF!",
+    "description": "31 more vanilla-friendly challenges. GHLF!",
     "prefix": "mcp",
     "main_file": "main.lua",
     "icon_path": "mcp_icon.png",
