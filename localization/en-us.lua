@@ -1,7 +1,6 @@
 return {
     descriptions = {
         Blind = {
-            -- The Wall at Baby's First Balatro's normal Boss size (challenges.lua, 51).
             bl_mcp_baby_wall = {
                 name = "The Wall",
                 text = { "No ability" },

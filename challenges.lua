@@ -1,4 +1,4 @@
--- Moar Challenges Please - challenges 21-51 (if counting from Vanilla).
+-- Moar Challenges Please - challenges 21-51 (if counting from Vanilla)
 
 local function m(id) return G.GAME and G.GAME.modifiers and G.GAME.modifiers[id] end
 
@@ -27,13 +27,13 @@ G.FUNCS.can_reroll = function(e)
     if m('mcp_no_reroll') then
         e.config.colour = G.C.UI.BACKGROUND_INACTIVE
         e.config.button = nil
-        e.config.hover = false   -- no hover shade, as on a greyed-out Skip
+        e.config.hover = false
     end
 end
 
 local mcp_impulse_armed = false
 
-local function joker_draft_sweep() -- Jokers are sold entering the shop rather than at Boss Blind end.
+local function joker_draft_sweep()
     if not (m('mcp_joker_draft') and G.jokers and G.GAME.round_resets) then return end
     local ante = MCP.plain(G.GAME.round_resets.ante) or 0
     if G.GAME.mcp_draft_ante == ante then return end
@@ -98,7 +98,6 @@ local SUITS = { 'S', 'H', 'D', 'C' }
 local RANKS = { '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A' }
 local FACES = { 'J', 'Q', 'K' }
 
--- Read by the run-start ban sweep below, so it has to be declared above it.
 local BABY_SAFE = { m_bonus = true, m_mult = true, m_stone = true,
                     e_base = true, e_foil = true, e_holo = true }
 
@@ -113,7 +112,7 @@ local function is_wild(c)
     return c.config and c.config.center_key == 'm_wild'
 end
 
-local function suits_in(cards) -- Distinct suits present, with each Wild card counting as one missing suit.
+local function suits_in(cards)
     local seen, wilds = {}, 0
     for _, c in ipairs(cards) do
         if not c.debuff then
@@ -135,14 +134,12 @@ local function suits_in(cards) -- Distinct suits present, with each Wild card co
     return math.min(4, n + wilds)
 end
 
-
-local function hand_order(name) -- Lower order = stronger hand: SMODS numbers PokerHands from Flush Five (1) down.
+local function hand_order(name)
     local ph = SMODS.PokerHands and SMODS.PokerHands[name]
     return ph and ph.order or 99
 end
 
-
-local function top_rank(cards) -- Highest scoring rank in a hand, so to rank a high Pair above a low one.
+local function top_rank(cards)
     local best = 0
     for _, c in ipairs(cards or {}) do
         local id = c.get_id and c:get_id() or 0
@@ -263,7 +260,6 @@ function SMODS.calculate_destroying_cards(context, cards_destroyed, scoring_hand
     end
 end
 
--- Rust lives on ability so it survives a save and reload.
 local mcp_draw_discard = G.FUNCS.draw_from_play_to_discard
 G.FUNCS.draw_from_play_to_discard = function(e)
     if m('mcp_rusty_deck') and G.play then
@@ -296,8 +292,7 @@ function Card:add_to_deck(from_debuff)
         self.ability.perish_tally = G.GAME.perishable_rounds or 5
     end
 
-
-    if m('mcp_one_trick') and not mcp_cloning then -- fill the remaining slots with copies. mcp_cloning stops the copies cloning too.
+    if m('mcp_one_trick') and not mcp_cloning then
         local src = self
         G.E_MANAGER:add_event(Event({ func = function()
             if G.jokers and not mcp_cloning then
@@ -343,7 +338,7 @@ function create_card(_type, area, legendary, _rarity, skip_materialize, soulable
             end
             if m('mcp_tenant') and not c.ability.rental then
                 c.ability.rental = true
-                if c.set_cost then c:set_cost() end   -- rentals price at $1; recompute
+                if c.set_cost then c:set_cost() end
             end
         elseif c.ability.set == 'Default' or c.ability.set == 'Enhanced' then
             if m('mcp_wild_west') then c:set_debuff(false) end
@@ -377,7 +372,7 @@ function Card:calculate_joker(context, ...)
         and not context.retrigger_joker_check and not self.mcp_dd_running then
         for _, key in ipairs(DD_EVENT_CONTEXTS) do
             if context[key] then
-                self.mcp_dd_running = true          -- the rerun must not re-enter here
+                self.mcp_dd_running = true
                 pcall(mcp_calc_joker, self, context, ...)
                 self.mcp_dd_running = nil
                 break
@@ -390,10 +385,6 @@ end
 --============================================================
 -- Saturn stacking (33)
 --============================================================
--- Saturn stacks Negative consumables. Its split and split-all write back an absolute
--- card_limit that already holds the Negative's own slot, and SMODS card_limits counts that
--- slot again, so every use from a stack leaves a phantom consumable slot. The area's own
--- modifier is restored around both, in this mod's runs only.
 
 local function mcp_challenge()
     return type(G.GAME.challenge) == 'string' and G.GAME.challenge:find('^c_mcp_') ~= nil
@@ -419,7 +410,7 @@ local function guard_saturn_slots()
         local limits = mcp_challenge() and G.consumeables and G.consumeables.config.card_limits
         local mod = limits and limits.mod
         local ret = mcp_dissolve_stack(self, ...)
-        if limits then -- split-all runs on Saturn's 'other' queue, so restore behind it
+        if limits then
             G.E_MANAGER:add_event(Event({ func = function() limits.mod = mod; return true end }), 'other')
         end
         return ret
@@ -432,7 +423,7 @@ end
 local mcp_start_run = Game.start_run
 function Game:start_run(args)
     mcp_start_run(self, args)
-    guard_saturn_slots() -- every mod has loaded by the first run, Saturn included
+    guard_saturn_slots()
     if not (G.GAME and G.GAME.modifiers) then return end
     if m('mcp_half_a_hand') then
         if G.hand then G.hand.config.highlighted_limit = 3 end
@@ -449,7 +440,6 @@ function Game:start_run(args)
     end
 end
 
--- 33: Chicot shatters the moment the run reaches Ante 8, Eternal or not.
 local function shatter_chicot()
     G.GAME.mcp_chicot_destroyed = true
     for i = #G.jokers.cards, 1, -1 do
@@ -467,8 +457,6 @@ function ease_ante(mod)
     if m('mcp_final_form') and G.jokers and (MCP.plain(mod) or 0) > 0 then
         G.jokers:change_size(1)
     end
-    -- Vanilla moves the ante inside an event (common_events.lua:203), so read it from one
-    -- queued behind that.
     if m('mcp_legendary_twist') and not G.GAME.mcp_chicot_destroyed then
         G.E_MANAGER:add_event(Event({ func = function()
             if G.jokers and not G.GAME.mcp_chicot_destroyed
@@ -538,9 +526,6 @@ function reset_blinds()
     end
 end
 
--- Reports the slot a blind sits in, so bookkeeping keyed on blind type treats a Boss in the
--- Small/Big slot as that slot. mcp_true_blind_type suspends this for callers really asking
--- "is this a Boss Blind".
 local mcp_get_type = Blind.get_type
 function Blind:get_type()
     if not (G.GAME and G.GAME.mcp_true_blind_type)
@@ -550,8 +535,6 @@ function Blind:get_type()
     return mcp_get_type(self)
 end
 
--- Luchador gates its disable on get_type() == 'Boss' and is the one tool The Trial hands
--- you, so its sell and its tooltip both get the true answer.
 local mcp_sell_card = Card.sell_card
 function Card:sell_card()
     local luchador = self.ability and self.ability.name == 'Luchador'
@@ -575,19 +558,15 @@ end
 --============================================================
 -- Baby's First Balatro rules (51)
 --============================================================
--- The Wall and Violet Vessel are the only vanilla bosses with no ability at all,
--- so every Boss round is one of those two and differs only in score requirement.
 
 local BABY_BOSS, BABY_FINAL = 'bl_wall', 'bl_final_vessel'
 
 local function baby_boss_mult(ante)
-    if ante >= 8 then return 6 end   -- Very Large Blind
-    if ante == 7 then return 4 end   -- Extra Large Blind
-    return 2                         -- same size as a normal Boss
+    if ante >= 8 then return 6 end
+    if ante == 7 then return 4 end
+    return 2
 end
 
--- About a quarter of White Stake. Ante 0 and 1 are pinned to the numbers a first run
--- should open on; from Ante 2 up it is a flat quarter of vanilla, endless included.
 local BABY_AMOUNTS = { [0] = 25, [1] = 100 }
 
 local mcp_get_blind_amount_baby = get_blind_amount
@@ -613,8 +592,6 @@ function get_new_boss()
     return baby_boss() or mcp_get_new_boss()
 end
 
--- Steamodded 26.x rolls each Ante's Boss through SMODS.get_new_blind and keeps get_new_boss
--- for the Boss reroll and the Boss Tag, so the fixed Boss sits on both.
 if SMODS.get_new_blind then
     local mcp_get_new_blind = SMODS.get_new_blind
     function SMODS.get_new_blind(blind_type, ...)
@@ -626,8 +603,6 @@ if SMODS.get_new_blind then
     end
 end
 
--- Vanilla reads blind.mult for the size it scores, prints and previews. The two bosses are
--- resized only for the length of each such call, so the shared prototypes stay stock.
 local function with_baby_mult(ante, fn, ...)
     local mult = baby_boss_mult(MCP.plain(ante) or 1)
     local wall, vessel = G.P_BLINDS[BABY_BOSS], G.P_BLINDS[BABY_FINAL]
@@ -646,7 +621,6 @@ function Blind:set_blind(blind, reset, silent)
     with_baby_mult(G.GAME.round_resets.ante, mcp_set_blind_baby, self, blind, reset, silent)
 end
 
--- The blind select screen and Run Info both build their score preview here.
 local mcp_blind_choice = create_UIBox_blind_choice
 function create_UIBox_blind_choice(type, run_info)
     if not m('mcp_baby') then return mcp_blind_choice(type, run_info) end
@@ -654,7 +628,6 @@ function create_UIBox_blind_choice(type, run_info)
     return with_baby_mult(rr.blind_ante or rr.ante, mcp_blind_choice, type, run_info)
 end
 
--- At normal Boss size The Wall's own text ("Extra large blind") would be wrong.
 SMODS.Blind:take_ownership('wall', {
     loc_vars = function(self)
         if G.STAGE == G.STAGES.RUN and m('mcp_baby')
@@ -664,8 +637,6 @@ SMODS.Blind:take_ownership('wall', {
     end,
 }, true)
 
--- No skipping: a nil tag UI drops both the Tag and its Skip button, the same way vanilla
--- hides them during the tutorial. The skip_blind guard closes any other route in.
 local mcp_blind_tag = create_UIBox_blind_tag
 function create_UIBox_blind_tag(blind_choice, run_info)
     if m('mcp_baby') then return nil end
@@ -678,9 +649,6 @@ G.FUNCS.skip_blind = function(e)
     return mcp_skip_blind(e)
 end
 
--- Editions, seals and stickers are polled rather than drawn from a pool, so
--- banned_keys does not reach them. Steamodded's poll_edition hands back a key ('e_negative');
--- vanilla's, and some mods' wrappers, hand back a table ({ negative = true }).
 local BABY_NO_EDITION = { e_polychrome = true, e_negative = true }
 local mcp_poll_edition = poll_edition
 function poll_edition(...)
@@ -806,7 +774,6 @@ local ban_commons   = pool_ids('Joker', function(v) return v.rarity == 1 or v.ra
 --============================================================
 -- Baby's First Balatro whitelists (51)
 --============================================================
--- Whitelists, so anything unlisted - including every modded object - is banned.
 
 local function pool_whitelist(pool_key, allowed)
     return pool_ids(pool_key, function(v) return not allowed[v.key] end)
@@ -814,13 +781,10 @@ end
 
 local BABY_JOKERS = {}
 for _, k in ipairs({
-    -- flat Chips or Mult on a poker hand, which is the point of the challenge
     'j_joker', 'j_jolly', 'j_zany', 'j_mad', 'j_crazy', 'j_droll',
     'j_sly', 'j_wily', 'j_clever', 'j_devious', 'j_crafty', 'j_half',
-    -- flat Chips or Mult per scored suit or face card
     'j_greedy_joker', 'j_lusty_joker', 'j_wrathful_joker', 'j_gluttenous_joker',
     'j_scary_face', 'j_smiley', 'j_arrowhead', 'j_onyx_agate',
-    -- Chips or Mult read off something visible on the board
     'j_banner', 'j_mystic_summit', 'j_abstract', 'j_blue_joker', 'j_bull',
     'j_bootstraps', 'j_swashbuckler',
     -- additive scaling that only ever goes up
@@ -831,23 +795,21 @@ for _, k in ipairs({
     'j_satellite', 'j_gift', 'j_rough_gem',
     -- quality of life
     'j_juggler', 'j_drunkard', 'j_chaos', 'j_splash', 'j_astronomer', 'j_burnt',
-    -- scaling that can shrink or spend itself; the text still says exactly what it does
     'j_ice_cream', 'j_popcorn', 'j_green_joker', 'j_ride_the_bus',
     'j_mr_bones', 'j_luchador',
-    -- rank-reading Jokers; a fixed rank is still a thing a child can point at
     'j_scholar', 'j_walkie_talkie', 'j_wee', 'j_shoot_the_moon',
     'j_even_steven', 'j_odd_todd', 'j_fibonacci', 'j_stuntman',
 }) do BABY_JOKERS[k] = true end
 
 local BABY_TAROTS = {}
 for _, k in ipairs({
-    'c_empress',        -- Mult cards
-    'c_heirophant',     -- Bonus cards; vanilla spells the key this way
-    'c_hermit',         -- double money
-    'c_temperance',     -- money from Jokers
-    'c_high_priestess', -- creates Planets
-    'c_emperor',        -- creates Tarots from this same pool
-    'c_tower',          -- Stone cards
+    'c_empress',
+    'c_heirophant',
+    'c_hermit',
+    'c_temperance',
+    'c_high_priestess',
+    'c_emperor',
+    'c_tower',
 }) do BABY_TAROTS[k] = true end
 
 local BABY_VOUCHERS = {}
@@ -863,13 +825,10 @@ for _, k in ipairs({
 local ban_nonbaby_jokers  = pool_whitelist('Joker', BABY_JOKERS)
 local ban_nonbaby_tarots  = pool_whitelist('Tarot', BABY_TAROTS)
 local ban_nonbaby_vouchers = pool_whitelist('Voucher', BABY_VOUCHERS)
--- Enhancements, Editions and Seals are banned into G.GAME.banned_keys at run start
--- instead of through restrictions.banned_cards: the challenge screen cannot render them.
 
 local ban_spectral_packs = pool_ids('Booster', function(v)
     return v.kind == 'Spectral' or (v.key or ''):find('spectral')
 end)
-
 
 local ban_unlockable_jokers = pool_ids('Joker', function(v)
     if v.rarity == 4 or v.rarity == 'Legendary' then return false end
@@ -1058,13 +1017,11 @@ challenge('baby', "Baby's First Balatro", {
         { id = 'mcp_baby_scaling' },
     },
     modifiers = {
-        { id = 'hands',       value = 5 },   -- vanilla 4
-        { id = 'discards',    value = 4 },   -- vanilla 3
-        { id = 'dollars',     value = 10 },  -- vanilla 4
+        { id = 'hands',       value = 5 },
+        { id = 'discards',    value = 4 },
+        { id = 'dollars',     value = 10 },
         { id = 'joker_slots', value = 5 },
     },
-    -- No banned_tags: with skipping gone no Tag can be earned, and a list past 19 Tags draws
-    -- at a negative scale on the Restrictions screen (UI_definitions.lua:6355).
     banned_cards = merge_pools(ban_nonbaby_jokers, ban_nonbaby_tarots, ban_nonbaby_vouchers,
                                ban_spectrals, ban_spectral_packs),
 })

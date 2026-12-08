@@ -1,5 +1,4 @@
 -- Moar Challenges Please
---
 
 MCP = MCP or {}
 
